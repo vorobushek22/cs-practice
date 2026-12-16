@@ -119,6 +119,24 @@ def mean_by_shift(data, value_key):
     return result
 
 
+def mean_sleep_deficit(data, target_hours=8.0):
+    # средний дефицит сна: сколько в среднем не хватает до 8 часов
+    values = []
+    for row in data:
+        hours = to_float(row, "sleep_hours")
+        if hours is None:
+            continue
+        if hours < target_hours:
+            deficit = target_hours - hours
+        else:
+            deficit = 0.0
+        values.append(deficit)
+
+    if not values:
+        return 0.0
+    return sum(values) / len(values)
+
+
 if __name__ == "__main__":
     data = load_csv()
 
@@ -144,3 +162,6 @@ if __name__ == "__main__":
     if 1 in shift_sleep:
         print("  со сменами: сон", round(shift_sleep[1], 2),
               "ч, стресс", round(shift_stress.get(1, 0), 2))
+
+    deficit = mean_sleep_deficit(data)
+    print("Средний дефицит сна:", round(deficit, 2), "ч")
