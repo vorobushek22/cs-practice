@@ -1,3 +1,4 @@
+import numpy as np
 from load_data import load_csv
 
 AGE_GROUPS = ["18-29", "30-39", "40-49", "50-59", "60+"]
@@ -144,6 +145,39 @@ def write_answers(path, lines):
             f.write(line + "\n")
 
 
+def numpy_analysis(data):
+    # берем столбец sleep_hours и делаем из него массив numpy
+    sleep_hours = []
+    for row in data:
+        v = to_float(row, "sleep_hours")
+        if v is not None:
+            sleep_hours.append(v)
+
+    values = np.array(sleep_hours)
+    print("NumPy массив sleep_hours:")
+    print("  форма:", values.shape)
+    print("  среднее:", round(values.mean(), 2))
+    print("  максимум:", values.max())
+
+    # сколько значений выше среднего (маска)
+    above_average = values[values > values.mean()]
+    print("  значений выше среднего:", len(above_average))
+
+    # собираем таблицу из двух столбцов: sleep_hours и sleep_quality
+    pairs = []
+    for row in data:
+        h = to_float(row, "sleep_hours")
+        q = to_float(row, "sleep_quality")
+        if h is not None and q is not None:
+            pairs.append([h, q])
+
+    table = np.array(pairs)
+    print("NumPy таблица (sleep_hours, sleep_quality):")
+    print("  форма:", table.shape)
+    print("  первые 3 строки и 2 столбца:")
+    print(table[:3, :2])
+
+
 if __name__ == "__main__":
     data = load_csv()
 
@@ -190,3 +224,5 @@ if __name__ == "__main__":
         print(line)
 
     write_answers("results/answers.txt", lines)
+
+    numpy_analysis(data)
