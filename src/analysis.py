@@ -198,6 +198,62 @@ def plot_sleep_by_age_group(data, path="charts/sleep_by_age_group.png"):
     plt.close(fig)
 
 
+def plot_quality_by_occupation(data, path="charts/quality_by_occupation.png"):
+    # столбцы: среднее качество сна по профессиям
+    means = mean_by_category(data, "occupation", "sleep_quality")
+
+    # сортируем профессии по значению
+    cats = sorted(means.keys(), key=lambda c: means[c])
+    values = [means[c] for c in cats]
+
+    fig, ax = plt.subplots()
+    ax.bar(cats, values)
+    ax.set_ylim(bottom=0)
+    ax.set_title("Среднее качество сна по профессиям")
+    ax.set_xlabel("Профессия")
+    ax.set_ylabel("Среднее качество сна")
+    plt.xticks(rotation=45, ha="right")
+    fig.savefig(path, dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+
+def plot_sleep_histogram(data, path="charts/sleep_hours_hist.png"):
+    # гистограмма распределения часов сна
+    sleep_hours = []
+    for row in data:
+        v = to_float(row, "sleep_hours")
+        if v is not None:
+            sleep_hours.append(v)
+
+    fig, ax = plt.subplots()
+    ax.hist(sleep_hours, bins=20)
+    ax.set_title("Распределение часов сна")
+    ax.set_xlabel("Часы сна")
+    ax.set_ylabel("Число записей")
+    fig.savefig(path, dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+
+def plot_stress_vs_quality(data, path="charts/stress_vs_quality.png"):
+    # точки: уровень стресса против качества сна
+    xs = []
+    ys = []
+    for row in data:
+        stress = to_float(row, "stress_level")
+        quality = to_float(row, "sleep_quality")
+        if stress is not None and quality is not None:
+            xs.append(stress)
+            ys.append(quality)
+
+    fig, ax = plt.subplots()
+    ax.scatter(xs, ys)
+    ax.set_title("Стресс и качество сна")
+    ax.set_xlabel("Уровень стресса")
+    ax.set_ylabel("Качество сна")
+    fig.savefig(path, dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     data = load_csv()
 
@@ -246,4 +302,8 @@ if __name__ == "__main__":
     write_answers("results/answers.txt", lines)
 
     numpy_analysis(data)
+
     plot_sleep_by_age_group(data)
+    plot_quality_by_occupation(data)
+    plot_sleep_histogram(data)
+    plot_stress_vs_quality(data)
