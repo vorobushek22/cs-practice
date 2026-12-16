@@ -24,8 +24,3 @@ def load_csv(path=CSV_PATH):
                 continue
             rows.append(row)
     return rows
-
-
-if __name__ == "__main__":
-    data = load_csv()
-    print("Загружено строк:", len(data))
