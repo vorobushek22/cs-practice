@@ -1,5 +1,7 @@
 from load_data import load_csv
 
+AGE_GROUPS = ["18-29", "30-39", "40-49", "50-59", "60+"]
+
 
 def to_float(row, key):
     # переводим значение ячейки в float, если не получилось - None
@@ -60,6 +62,63 @@ def top_category(data, category_key, value_key):
     return best_cat, best_val
 
 
+def age_group(age):
+    # определяем возрастную группу по возрасту
+    if age < 30:
+        return "18-29"
+    if age < 40:
+        return "30-39"
+    if age < 50:
+        return "40-49"
+    if age < 60:
+        return "50-59"
+    return "60+"
+
+
+def mean_by_age_group(data, value_key):
+    # среднее значение по возрастным группам
+    groups = {}
+    for row in data:
+        age = to_float(row, "age")
+        v = to_float(row, value_key)
+        if age is None or v is None:
+            continue
+        g = age_group(age)
+        if g not in groups:
+            groups[g] = []
+        groups[g].append(v)
+
+    result = {}
+    for g in AGE_GROUPS:
+        if g in groups:
+            vals = groups[g]
+            result[g] = sum(vals) / len(vals)
+    return result
+
+
+def mean_by_shift(data, value_key):
+    # среднее значение отдельно для сменных и несменных работников
+    # shift_work = 0 - без смен, 1 - со сменами
+    groups = {0: [], 1: []}
+    for row in data:
+        try:
+            shift = int(float(row["shift_work"]))
+        except (KeyError, ValueError, TypeError):
+            continue
+        v = to_float(row, value_key)
+        if v is None:
+            continue
+        if shift in groups:
+            groups[shift].append(v)
+
+    result = {}
+    for shift in groups:
+        if groups[shift]:
+            vals = groups[shift]
+            result[shift] = sum(vals) / len(vals)
+    return result
+
+
 if __name__ == "__main__":
     data = load_csv()
 
@@ -69,3 +128,19 @@ if __name__ == "__main__":
     top_occ, top_quality = top_category(data, "occupation", "sleep_quality")
     print("Профессия с самым высоким средним качеством сна:", top_occ)
     print("Среднее качество сна у неё:", round(top_quality, 2))
+
+    print("Средний сон по возрастным группам:")
+    age_sleep = mean_by_age_group(data, "sleep_hours")
+    for g in AGE_GROUPS:
+        if g in age_sleep:
+            print(" ", g, "-", round(age_sleep[g], 2), "ч")
+
+    print("Сменные и несменные работники:")
+    shift_sleep = mean_by_shift(data, "sleep_hours")
+    shift_stress = mean_by_shift(data, "stress_level")
+    if 0 in shift_sleep:
+        print("  без смен: сон", round(shift_sleep[0], 2),
+              "ч, стресс", round(shift_stress.get(0, 0), 2))
+    if 1 in shift_sleep:
+        print("  со сменами: сон", round(shift_sleep[1], 2),
+              "ч, стресс", round(shift_stress.get(1, 0), 2))
