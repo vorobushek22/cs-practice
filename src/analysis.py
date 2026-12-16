@@ -137,31 +137,56 @@ def mean_sleep_deficit(data, target_hours=8.0):
     return sum(values) / len(values)
 
 
+def write_answers(path, lines):
+    # записываем строки в файл
+    with open(path, "w", encoding="utf-8") as f:
+        for line in lines:
+            f.write(line + "\n")
+
+
 if __name__ == "__main__":
     data = load_csv()
 
-    print("Строк в файле:", count_rows(data))
-    print("Средний сон:", round(mean_value(data, "sleep_hours"), 2), "ч")
+    lines = []
+
+    lines.append("Строк в файле: " + str(count_rows(data)))
+    lines.append("Средний сон: " + str(round(mean_value(data, "sleep_hours"), 2)) + " ч")
 
     top_occ, top_quality = top_category(data, "occupation", "sleep_quality")
-    print("Профессия с самым высоким средним качеством сна:", top_occ)
-    print("Среднее качество сна у неё:", round(top_quality, 2))
+    lines.append(
+        "Профессия с самым высоким средним качеством сна: "
+        + str(top_occ)
+        + " ("
+        + str(round(top_quality, 2))
+        + ")"
+    )
 
-    print("Средний сон по возрастным группам:")
+    lines.append("Средний сон по возрастным группам:")
     age_sleep = mean_by_age_group(data, "sleep_hours")
     for g in AGE_GROUPS:
         if g in age_sleep:
-            print(" ", g, "-", round(age_sleep[g], 2), "ч")
+            lines.append("  " + g + ": " + str(round(age_sleep[g], 2)) + " ч")
 
-    print("Сменные и несменные работники:")
     shift_sleep = mean_by_shift(data, "sleep_hours")
     shift_stress = mean_by_shift(data, "stress_level")
     if 0 in shift_sleep:
-        print("  без смен: сон", round(shift_sleep[0], 2),
-              "ч, стресс", round(shift_stress.get(0, 0), 2))
+        lines.append(
+            "Без смен: средний сон "
+            + str(round(shift_sleep[0], 2))
+            + " ч, средний стресс "
+            + str(round(shift_stress.get(0, 0), 2))
+        )
     if 1 in shift_sleep:
-        print("  со сменами: сон", round(shift_sleep[1], 2),
-              "ч, стресс", round(shift_stress.get(1, 0), 2))
+        lines.append(
+            "Со сменами: средний сон "
+            + str(round(shift_sleep[1], 2))
+            + " ч, средний стресс "
+            + str(round(shift_stress.get(1, 0), 2))
+        )
 
-    deficit = mean_sleep_deficit(data)
-    print("Средний дефицит сна:", round(deficit, 2), "ч")
+    lines.append("Средний дефицит сна: " + str(round(mean_sleep_deficit(data), 2)) + " ч")
+
+    for line in lines:
+        print(line)
+
+    write_answers("results/answers.txt", lines)
