@@ -1,4 +1,5 @@
 import numpy as np
+import matplotlib.pyplot as plt
 from load_data import load_csv
 
 AGE_GROUPS = ["18-29", "30-39", "40-49", "50-59", "60+"]
@@ -178,6 +179,25 @@ def numpy_analysis(data):
     print(table[:3, :2])
 
 
+def plot_sleep_by_age_group(data, path="charts/sleep_by_age_group.png"):
+    # строим линию среднего сна по возрастным группам
+    age_sleep = mean_by_age_group(data, "sleep_hours")
+    labels = []
+    values = []
+    for g in AGE_GROUPS:
+        if g in age_sleep:
+            labels.append(g)
+            values.append(age_sleep[g])
+
+    fig, ax = plt.subplots()
+    ax.plot(labels, values, marker="o")
+    ax.set_title("Средний сон по возрастным группам")
+    ax.set_xlabel("Возрастная группа")
+    ax.set_ylabel("Средний сон, ч")
+    fig.savefig(path, dpi=160, bbox_inches="tight")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     data = load_csv()
 
@@ -226,3 +246,4 @@ if __name__ == "__main__":
     write_answers("results/answers.txt", lines)
 
     numpy_analysis(data)
+    plot_sleep_by_age_group(data)
