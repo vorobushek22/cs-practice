@@ -1,6 +1,6 @@
 import csv
 
-CSV_PATH = "data/source2.csv"
+CSV_PATH = "data/source2.csv"   
 
 # соответствие длинных заголовков и коротких имен
 COLUMNS = {
