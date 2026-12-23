@@ -259,18 +259,29 @@ def plot_sleep_histogram(data, path="charts/sleep_hist.png"):
 
 
 def plot_sleep_vs_comfort(data, path="charts/sleep_vs_comfort.png"):
-    # точки: часы сна против комфорта спального места
-    xs = []
-    ys = []
+    # считаем, сколько раз встретилась каждая пара (сон, комфорт)
+    counts = {}
     for row in data:
         h = parse_sleep(row["sleep_hours_text"])
         c = to_float(row["comfort"])
-        if h is not None and c is not None:
-            xs.append(h)
-            ys.append(c)
+        if h is None or c is None:
+            continue
+        key = (h, c)
+        counts[key] = counts.get(key, 0) + 1
+
+    xs = []
+    ys = []
+    sizes = []
+    for key in counts:
+        xs.append(key[0])
+        ys.append(key[1])
+        # размер кружка зависит от числа ответов
+        sizes.append(10 + counts[key] * 1.5)
 
     fig, ax = plt.subplots()
-    ax.scatter(xs, ys)
+    ax.scatter(xs, ys, s=sizes, alpha=0.6, edgecolors="black")
+    ax.set_xticks([3, 5, 7, 9])
+    ax.set_yticks([1, 2, 3, 4, 5])
     ax.set_title("Сон и комфорт спального места")
     ax.set_xlabel("Часы сна")
     ax.set_ylabel("Комфорт (1–5)")
