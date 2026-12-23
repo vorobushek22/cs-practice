@@ -2,7 +2,7 @@
 
 ## Автор
 
-Азаренков Семён - [github](https://github.com/)
+Азаренков Семён - [github](https://github.com/vorobushek22)
 
 ## Использованные данные
 
