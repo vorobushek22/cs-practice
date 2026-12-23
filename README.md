@@ -18,7 +18,7 @@
 ## Запуск
 
 ```bash
-git 
+git clone https://github.com/vorobushek22/cs-practice
 cd cs-practice
 python src/analysis.py
 ```
